@@ -1,0 +1,102 @@
+FAIL ./coupons.rules.test.js
+  ✕ T1 percent discount is capped at maxDiscountPaise (4 ms)
+  ✕ T2 flat coupon needs minOrderPaise
+  ✕ T3 result never goes below zero (1 ms)
+  ✕ T4 result is integer paise (1 ms)
+  ✕ T5 expired coupon gives no discount (1 ms)
+  ✎ todo T6 coupon codes are case-insensitive (no code lookup in this PR)
+
+  ● T1 percent discount is capped at maxDiscountPaise
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 85000
+    Received: 80000
+
+       5 |   // 20% of 100000 = 20000, cap 15000, so 100000 - 15000
+       6 |   const c = { type: 'PERCENT', value: 20, maxDiscountPaise: 15000 };
+    >  7 |   expect(applyCoupon(100000, c)).toBe(85000);
+         |                                  ^
+       8 | });
+       9 | test('T2 flat coupon needs minOrderPaise', () => {
+      10 |   // 20000 is below the 29900 minimum, so no discount
+
+      at Object.toBe (coupons.rules.test.js:7:34)
+
+  ● T2 flat coupon needs minOrderPaise
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 20000
+    Received: 10000
+
+      10 |   // 20000 is below the 29900 minimum, so no discount
+      11 |   const c = { type: 'FLAT', value: 10000, minOrderPaise: 29900 };
+    > 12 |   expect(applyCoupon(20000, c)).toBe(20000);
+         |                                 ^
+      13 | });
+      14 | test('T3 result never goes below zero', () => {
+      15 |   expect(applyCoupon(5000, { type: 'FLAT', value: 10000 })).toBe(0);
+
+      at Object.toBe (coupons.rules.test.js:12:33)
+
+  ● T3 result never goes below zero
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: -5000
+
+      13 | });
+      14 | test('T3 result never goes below zero', () => {
+    > 15 |   expect(applyCoupon(5000, { type: 'FLAT', value: 10000 })).toBe(0);
+         |                                                             ^
+      16 | });
+      17 | test('T4 result is integer paise', () => {
+      18 |   // 10% of 9999 = 999.9; the ticket gives no rounding direction
+
+      at Object.toBe (coupons.rules.test.js:15:61)
+
+  ● T4 result is integer paise
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      18 |   // 10% of 9999 = 999.9; the ticket gives no rounding direction
+      19 |   const out = applyCoupon(9999, { type: 'PERCENT', value: 10 });
+    > 20 |   expect(Number.isInteger(out)).toBe(true);
+         |                                 ^
+      21 | });
+      22 | test('T5 expired coupon gives no discount', () => {
+      23 |   const c = { type: 'PERCENT', value: 10, expiresAt: '2020-01-01T00:00:00Z' };
+
+      at Object.toBe (coupons.rules.test.js:20:33)
+
+  ● T5 expired coupon gives no discount
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 100000
+    Received: 90000
+
+      22 | test('T5 expired coupon gives no discount', () => {
+      23 |   const c = { type: 'PERCENT', value: 10, expiresAt: '2020-01-01T00:00:00Z' };
+    > 24 |   expect(applyCoupon(100000, c)).toBe(100000);
+         |                                  ^
+      25 | });
+      26 | // applyCoupon receives a coupon object, not an entered code, so there is
+      27 | // nothing in this diff to call for this rule.
+
+      at Object.toBe (coupons.rules.test.js:24:34)
+
+PASS ./coupons.test.js
+  ✓ percent coupon (1 ms)
+  ✓ flat coupon
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       5 failed, 1 todo, 2 passed, 8 total
+Snapshots:   0 total
+Time:        0.326 s, estimated 1 s
+Ran all test suites.
